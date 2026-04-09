@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>AI Resume Text Matcher</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#0b0e14] text-slate-200 min-h-screen p-6 md:p-12 font-sans">
+    
+    <div class="max-w-6xl mx-auto">
+        <div class="mb-10">
+            <span class="bg-indigo-600 text-[10px] px-3 py-1 rounded-full font-bold text-white">TEXT-MODE ENABLED</span>
+            <h1 class="text-4xl font-bold mt-3">Smart <span class="text-indigo-500">Match</span></h1>
+            <p class="text-slate-500">Paste your details below for instant analysis.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+                <div class="bg-[#161b22] p-4 rounded-xl border border-slate-800">
+                    <label class="text-xs font-bold text-slate-500 uppercase block mb-2">Paste Resume Text</label>
+                    <textarea id="resumeInput" class="w-full h-48 bg-[#0d1117] border border-slate-800 rounded-lg p-3 text-sm focus:border-indigo-500 outline-none" placeholder="Copy everything from your PDF and paste here..."></textarea>
+                </div>
+                <div class="bg-[#161b22] p-4 rounded-xl border border-slate-800">
+                    <label class="text-xs font-bold text-slate-500 uppercase block mb-2">Paste Job Description</label>
+                    <textarea id="jdInput" class="w-full h-48 bg-[#0d1117] border border-slate-800 rounded-lg p-3 text-sm focus:border-indigo-500 outline-none" placeholder="Paste the requirements from LinkedIn/Naukri..."></textarea>
+                </div>
+                <button onclick="checkMatch()" class="w-full bg-indigo-600 hover:bg-indigo-500 py-4 rounded-xl font-bold transition-all shadow-lg shadow-indigo-900/20">Analyze Text →</button>
+            </div>
+
+            <div id="resultDisplay" class="bg-[#161b22] p-8 rounded-xl border border-slate-800 flex flex-col items-center justify-center text-center">
+                <div class="text-6xl mb-4">✍️</div>
+                <p class="text-slate-500">Enter your resume and JD to start the comparison.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function checkMatch() {
+            const resumeText = document.getElementById('resumeInput').value;
+            const jdText = document.getElementById('jdInput').value;
+            const display = document.getElementById('resultDisplay');
+
+            if (!resumeText) return alert("Please paste resume text!");
+
+            display.innerHTML = "<div class='animate-pulse text-indigo-400'>Calculating Match...</div>";
+
+            try {
+                const response = await fetch('/analyze-text', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ resumeText, jdText })
+                });
+                const data = await response.json();
+
+                display.innerHTML = `
+                    <div class="text-7xl font-black text-indigo-500 mb-2">${data.score}%</div>
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">Compatibility Score</p>
+                    
+                    <div class="w-full text-left space-y-4">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-500 uppercase mb-2">Identified Skills</p>
+                            <div class="flex flex-wrap gap-2">
+                                ${data.skills.map(s => `<span class="bg-indigo-900/30 text-indigo-400 border border-indigo-500/20 px-2 py-1 rounded text-[10px] font-bold uppercase">${s}</span>`).join('') || 'None identified'}
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-500 uppercase mb-2">Smart Feedback</p>
+                            <ul class="text-xs space-y-2 text-slate-300">
+                                ${data.feedback.map(f => `<li class="flex items-start"><span class="text-indigo-500 mr-2">▹</span>${f}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                display.innerHTML = "<p class='text-red-500 text-sm'>Check terminal. Server might be down.</p>";
+            }
+        }
+    </script>
+</body>
+</html>
