@@ -23,48 +23,73 @@ const upload = multer({ dest: 'uploads/' });
 
 // 4. The Main Upload Route
 app.post('/upload', upload.single('resume'), async (req, res) => {
-    console.log("--- Request Received ---");
+    console.log("--- High-IQ Analysis Started ---");
     
     try {
         if (!req.file) {
-            console.log("❌ No file received");
             return res.status(400).send('No file uploaded.');
         }
 
-        console.log("✅ File received:", req.file.originalname);
-
-        // Read the PDF file
         const dataBuffer = fs.readFileSync(req.file.path);
         
         try {
             const data = await pdfParse(dataBuffer);
             const text = (data.text || "").toLowerCase();
 
-            // Scoring Logic
-            const keywords = ['java', 'python', 'react', 'node', 'sql', 'project', 'internship', 'javascript', 'html', 'css'];
-            let foundKeywords = keywords.filter(word => text.includes(word));
-            
-            // Feedback Logic
+            // 1. MEGA SKILL BANK (Categorized)
+            const skillBank = {
+                frontend: ['react', 'next.js', 'tailwind', 'vue', 'angular', 'html5', 'css3', 'javascript'],
+                backend: ['node.js', 'express', 'django', 'flask', 'spring boot', 'go', 'python'],
+                database: ['postgresql', 'mongodb', 'mysql', 'redis', 'firebase', 'sql'],
+                tools: ['docker', 'kubernetes', 'aws', 'azure', 'git', 'github', 'jira'],
+                softSkills: ['leadership', 'communication', 'agile', 'scrum', 'problem solving']
+            };
+
+            // 2. EXTRACTION LOGIC (Recruiter Trait: Categorization)
+            let foundSkills = [];
+            let totalPossibleSkills = 0;
+
+            for (const category in skillBank) {
+                const matches = skillBank[category].filter(skill => text.includes(skill));
+                foundSkills.push(...matches);
+                totalPossibleSkills += skillBank[category].length;
+            }
+
+            // 3. HEURISTIC FEEDBACK (Recruiter Trait: Pattern Recognition)
             let feedback = [];
-            if (!text.includes('project')) feedback.push('Missing "Projects" section.');
-            if (!text.includes('internship')) feedback.push('Add "Internship" details.');
-            if (text.length < 500) feedback.push('Resume content is very short.');
+            
+            // Regex for Tech vs Creative Headers
+            const hasProjects = /project|developed|built|github|experience|portfolio/i.test(text);
+            const hasEducation = /education|university|college|btech|degree|school/i.test(text);
+            const hasMetrics = /\d+%|\d+\s?kb|increased|reduced|saved|optimized/i.test(text);
+
+            if (!hasProjects) feedback.push('💡 Analysis: Missing evidence of practical implementation (Projects/Experience).');
+            if (!hasEducation) feedback.push('💡 Analysis: Educational background not clearly detected.');
+            if (!hasMetrics) feedback.push('🎯 Recruiter Hint: Add quantifiable metrics (e.g., "Improved performance by 20%").');
+            
+            if (text.length < 600) feedback.push('📏 Content: Resume is a bit thin. Expand on your role responsibilities.');
+
+            // 4. SMART SCORING
+            // We weigh found skills and "Recruiter Traits" together
+            let baseScore = (foundSkills.length / 15) * 100; // Aiming for 15 key skills for a perfect score
+            if (hasMetrics) baseScore += 10; // Bonus for impact
+            if (hasProjects) baseScore += 10; // Bonus for projects
+
+            const finalScore = Math.min(Math.round(baseScore), 98); // Cap at 98% for realism
 
             // Send Result
             res.json({ 
-                score: foundKeywords.length, 
-                total: keywords.length,
-                found: foundKeywords,
-                feedback: feedback.length > 0 ? feedback : ["Resume looks great!"]
+                score: finalScore, 
+                found: [...new Set(foundSkills)], // Unique skills only
+                feedback: feedback.length > 0 ? feedback : ["✨ ATS Analysis: Your resume follows professional standards!"]
             });
 
         } catch (pdfErr) {
-            console.log("❌ PDF Parse Error:", pdfErr.message);
             res.status(500).send("Could not read this PDF. Is it a scanned image?");
         }
 
-        // Cleanup: Delete the file after processing
-        fs.unlinkSync(req.file.path);
+        // Cleanup: Delete the file
+        if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
 
     } catch (err) {
         console.error("🔥 Global Error:", err.message);
