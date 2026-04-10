@@ -1,50 +1,64 @@
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
-
 const app = express();
+
 app.use(cors());
-app.use(express.json()); // Essential for reading the pasted text
-app.use(express.static('public'));
+app.use(express.json());
 
-app.post('/analyze-text', (req, res) => {
-    const { resumeText, jdText } = req.body;
+app.post('/upload', (req, res) => {
+    try {
+        const { resumeText, jdText } = req.body;
+        const resume = (resumeText || "").toLowerCase();
+        const jd = (jdText || "").toLowerCase();
 
-    if (!resumeText || resumeText.length < 10) {
-        return res.status(400).json({ error: "Please paste your resume text." });
-    }
+        // 1. Skill Bank for Categories
+        const skillBank = {
+            "Frontend": ["react", "javascript", "html", "css", "tailwind", "next.js"],
+            "Backend": ["node.js", "express", "python", "java", "sql", "mongodb", "postgresql"],
+            "Soft Skills": ["problem solving", "communication", "leadership", "agile"],
+            "Other Tech": ["git", "github", "docker", "aws", "ai", "nosql"]
+        };
 
-    const resume = resumeText.toLowerCase();
-    const jd = jdText ? jdText.toLowerCase() : "";
+        let matchedSkills = [];
+        let categoryScores = {};
 
-    // 1. Defined Skills to look for
-    const skillBank = ['javascript', 'react', 'node', 'python', 'sql', 'java', 'html', 'css', 'mongodb', 'aws', 'docker'];
-    let foundSkills = skillBank.filter(skill => resume.includes(skill));
+        // 2. Calculate Category Matches
+        Object.keys(skillBank).forEach(cat => {
+            const matches = skillBank[cat].filter(s => resume.includes(s));
+            matchedSkills.push(...matches);
+            // Logic: if they have at least 1 skill in a cat, show progress (max 100%)
+            categoryScores[cat] = Math.min(100, Math.round((matches.length / 2) * 100));
+        });
 
-    // 2. Matching Logic
-    let matchScore = 0;
-    if (jd.length > 20) {
-        // Find how many words from the JD appear in the Resume
+        // 3. Overall Scoring & JD Matching
         const jdWords = jd.split(/\W+/).filter(w => w.length > 4);
-        const uniqueJdWords = [...new Set(jdWords)];
-        const matches = uniqueJdWords.filter(word => resume.includes(word));
-        matchScore = Math.round((matches.length / uniqueJdWords.length) * 100);
-    } else {
-        // Fallback to skill-based score if JD is empty
-        matchScore = Math.round((foundSkills.length / skillBank.length) * 100);
+        const uniqueJd = [...new Set(jdWords)];
+        const intersect = uniqueJd.filter(word => resume.includes(word));
+        
+        // Skill Gaps (Words in JD but not in Resume)
+        const gaps = uniqueJd.filter(word => !resume.includes(word)).slice(0, 4);
+
+        let finalScore = Math.round((intersect.length / uniqueJd.length) * 100);
+        finalScore = Math.min(98, Math.max(5, finalScore));
+
+        // 4. Heuristics (Your logic)
+        let feedback = [];
+        if (!/project|built|developed/i.test(resume)) feedback.push("💡 Add practical projects.");
+        if (!/\d+%|increased|optimized/i.test(resume)) feedback.push("🎯 Add quantifiable metrics.");
+
+        res.json({
+            score: finalScore,
+            skills: [...new Set(matchedSkills)],
+            gaps: gaps,
+            categories: categoryScores,
+            jdCount: uniqueJd.length,
+            matchedCount: intersect.length,
+            feedback: feedback.length > 0 ? feedback : ["✨ Looking professional!"]
+        });
+
+    } catch (err) {
+        res.status(500).json({ error: "Server Error" });
     }
-
-    // 3. Feedback
-    let feedback = [];
-    if (!resume.includes("project")) feedback.push("Add a 'Projects' section to showcase your work.");
-    if (!resume.includes("education")) feedback.push("Ensure your University name is clearly mentioned.");
-    if (foundSkills.length < 3) feedback.push("Try adding more technical keywords related to your stack.");
-
-    res.json({
-        score: Math.min(matchScore, 98), // Cap at 98 for realism
-        skills: foundSkills,
-        feedback: feedback
-    });
 });
 
-app.listen(3000, () => console.log("🚀 Text Analyzer running at http://localhost:3000"));
+app.listen(3000, () => console.log('Server running on port 3000'));

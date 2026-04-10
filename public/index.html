@@ -1,94 +1,126 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>AI Resume Text Matcher</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <title>SkillSync Professional</title>
+    <style>
+        :root { --accent: #1d9e75; --accent-soft: #e1f5ee; --border: #e5e7eb; --text: #111827; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; color: var(--text); padding: 2rem; }
+        .wrap { max-width: 1100px; margin: 0 auto; }
+        .grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; }
+        
+        .card { background: white; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
+        .card-h { padding: 10px 16px; background: #f9fafb; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; }
+        textarea { width: 100%; border: none; padding: 16px; font-size: 13px; min-height: 180px; outline: none; resize: none; }
+
+        .btn { width: 100%; padding: 14px; background: #0f6e56; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .btn:hover { background: #085041; }
+
+        /* Dashboard Styles */
+        .dash { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 24px; min-height: 550px; }
+        .score-banner { display: flex; align-items: center; gap: 20px; padding: 20px; border-radius: 10px; background: #faece7; border: 1px solid #f0997b; margin-bottom: 20px; }
+        .ring { width: 65px; height: 65px; border-radius: 50%; border: 5px solid var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; background: white; }
+        
+        .stat-box { display: flex; justify-content: space-around; text-align: center; margin: 20px 0; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        .stat-num { font-size: 24px; font-weight: 700; }
+        .stat-lbl { font-size: 10px; color: #6b7280; font-weight: 700; text-transform: uppercase; }
+
+        .section-lbl { font-size: 10px; font-weight: 800; color: var(--accent); margin: 15px 0 10px; text-transform: uppercase; display: flex; align-items: center; gap: 5px; }
+        
+        .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+        .bar-name { width: 90px; color: #4b5563; }
+        .bar-bg { flex: 1; height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--accent); }
+
+        .tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 11px; margin: 2px; border: 1px solid #5dcaa5; background: var(--accent-soft); color: #085041; }
+        .tag-gap { background: #faece7; border-color: #f0997b; color: #712b13; }
+        
+        .hint { font-size: 12px; padding: 10px; background: #f9fafb; border-left: 3px solid var(--accent); margin-top: 5px; }
+    </style>
 </head>
-<body class="bg-[#0b0e14] text-slate-200 min-h-screen p-6 md:p-12 font-sans">
-    
-    <div class="max-w-6xl mx-auto">
-        <div class="mb-10">
-            <span class="bg-indigo-600 text-[10px] px-3 py-1 rounded-full font-bold text-white">RECRUITER MODE ENABLED</span>
-            <h1 class="text-4xl font-bold mt-3">Smart <span class="text-indigo-500">Match</span></h1>
-            <p class="text-slate-500">Paste your details below for heuristic analysis.</p>
-        </div>
+<body>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="space-y-4">
-                <div class="bg-[#161b22] p-4 rounded-xl border border-slate-800">
-                    <label class="text-xs font-bold text-slate-500 uppercase block mb-2">Paste Resume Text</label>
-                    <textarea id="resumeInput" class="w-full h-48 bg-[#0d1117] border border-slate-800 rounded-lg p-3 text-sm focus:border-indigo-500 outline-none" placeholder="Copy everything from your PDF and paste here..."></textarea>
-                </div>
-                <div class="bg-[#161b22] p-4 rounded-xl border border-slate-800">
-                    <label class="text-xs font-bold text-slate-500 uppercase block mb-2">Paste Job Description</label>
-                    <textarea id="jdInput" class="w-full h-48 bg-[#0d1117] border border-slate-800 rounded-lg p-3 text-sm focus:border-indigo-500 outline-none" placeholder="Paste the requirements from LinkedIn/Naukri..."></textarea>
-                </div>
-                <button onclick="checkMatch()" class="w-full bg-indigo-600 hover:bg-indigo-500 py-4 rounded-xl font-bold transition-all shadow-lg shadow-indigo-900/20">Analyze Text →</button>
-            </div>
-
-            <div id="resultDisplay" class="bg-[#161b22] p-8 rounded-xl border border-slate-800 flex flex-col items-center justify-center text-center min-h-[400px]">
-                <div class="text-6xl mb-4">✍️</div>
-                <p class="text-slate-500">Enter your resume and JD to start the comparison.</p>
-            </div>
-        </div>
+<div class="wrap">
+    <div style="text-align:center; margin-bottom:2rem;">
+        <h1 style="font-size:24px;">SkillSync <span style="font-weight:400; color:var(--accent);">Professional</span></h1>
     </div>
 
-    <script>
-        async function checkMatch() {
-            const resumeText = document.getElementById('resumeInput').value;
-            const jdText = document.getElementById('jdInput').value;
-            const display = document.getElementById('resultDisplay');
+    <div class="grid">
+        <div>
+            <div class="card">
+                <div class="card-h">Resume / CV Content <button onclick="document.getElementById('resInput').value=''" style="border:none; background:none; cursor:pointer; font-size:11px; color:gray;">Clear</button></div>
+                <textarea id="resInput" placeholder="Paste resume text..."></textarea>
+            </div>
+            <div class="card">
+                <div class="card-h">Job Description <button onclick="document.getElementById('jdInput').value=''" style="border:none; background:none; cursor:pointer; font-size:11px; color:gray;">Clear</button></div>
+                <textarea id="jdInput" placeholder="Paste job description..."></textarea>
+            </div>
+            <button class="btn" onclick="startAnalysis()">Analyze Match →</button>
+        </div>
 
-            if (!resumeText) return alert("Please paste resume text!");
+        <div class="dash" id="dash">
+            <div style="text-align:center; color:#9ca3af; margin-top:150px;">Intelligence dashboard waiting for input...</div>
+        </div>
+    </div>
+</div>
 
-            display.innerHTML = "<div class='animate-pulse text-indigo-400 font-bold'>Running Heuristic Scan...</div>";
+<script>
+    async function startAnalysis() {
+        const resumeText = document.getElementById('resInput').value;
+        const jdText = document.getElementById('jdInput').value;
+        const dash = document.getElementById('dash');
 
-            try {
-                // IMPORTANT: Ensure this matches the route in your server.js
-                // If your server uses app.post('/analyze-text'), keep this.
-                // If your server uses app.post('/upload'), change this to '/upload'.
-                const response = await fetch('/analyze-text', { 
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ resumeText, jdText })
-                });
-                
-                const data = await response.json();
+        if(!resumeText || !jdText) return alert("Fill both text areas!");
 
-                // Check for dynamic score color
-                const scoreColor = data.score > 70 ? 'text-emerald-500' : 'text-indigo-500';
+        dash.innerHTML = '<p style="text-align:center; margin-top:100px;">Calculating skill weights...</p>';
 
-                display.innerHTML = `
-                    <div class="text-7xl font-black ${scoreColor} mb-2">${data.score}%</div>
-                    <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6">Compatibility Score</p>
-                    
-                    <div class="w-full text-left space-y-6">
-                        <div>
-                            <p class="text-[10px] font-bold text-slate-500 uppercase mb-2">Deep Scan: Skills Found</p>
-                            <div class="flex flex-wrap gap-2">
-                                ${data.skills && data.skills.length > 0 
-                                    ? data.skills.map(s => `<span class="bg-indigo-900/30 text-indigo-400 border border-indigo-500/20 px-2 py-1 rounded text-[10px] font-bold uppercase">${s}</span>`).join('') 
-                                    : '<span class="text-slate-600 text-xs italic">No matching keywords found</span>'}
-                            </div>
-                        </div>
-                        <div>
-                            <p class="text-[10px] font-bold text-slate-500 uppercase mb-2 italic text-indigo-400">Recruiter Heuristics</p>
-                            <ul class="text-xs space-y-3 text-slate-300">
-                                ${data.feedback.map(f => `
-                                    <li class="flex items-start bg-[#0d1117] p-2 rounded border border-slate-800">
-                                        <span class="text-indigo-500 mr-2 font-bold">▹</span>
-                                        <span>${f}</span>
-                                    </li>
-                                `).join('')}
-                            </ul>
-                        </div>
+        try {
+            const response = await fetch('http://localhost:3000/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ resumeText, jdText })
+            });
+            const data = await response.json();
+
+            // Render UI
+            dash.innerHTML = `
+                <div class="score-banner">
+                    <div class="ring">${data.score}</div>
+                    <div>
+                        <div style="font-weight:700; color:#712b13;">${data.score > 60 ? 'Strong Match' : 'Moderate Match'}</div>
+                        <div style="font-size:12px; color:#712b13;">Good foundation — address skill gaps to strengthen.</div>
                     </div>
-                `;
-            } catch (err) {
-                console.error(err);
-                display.innerHTML = "<p class='text-red-500 text-sm'>Check terminal. Is server.js running on port 3000?</p>";
-            }
+                </div>
+
+                <div class="stat-box">
+                    <div><div class="stat-num">${data.jdCount}</div><div class="stat-lbl">JD Skills</div></div>
+                    <div><div class="stat-num">${data.matchedCount}</div><div class="stat-lbl">Matched</div></div>
+                    <div><div class="stat-num">${data.gaps.length}</div><div class="stat-lbl">Gaps</div></div>
+                </div>
+
+                <div class="section-lbl">● Match By Category</div>
+                ${Object.entries(data.categories).map(([name, pct]) => `
+                    <div class="bar-row">
+                        <div class="bar-name">${name}</div>
+                        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+                        <div style="font-size:10px; color:gray; width:30px; text-align:right;">${pct}%</div>
+                    </div>
+                `).join('')}
+
+                <div class="section-lbl">● Matched Skills (${data.skills.length})</div>
+                <div>${data.skills.map(s => `<span class="tag">${s}</span>`).join('')}</div>
+
+                <div class="section-lbl">● Skill Gaps</div>
+                <div>${data.gaps.map(g => `<span class="tag tag-gap">${g}</span>`).join('')}</div>
+
+                <div class="section-lbl">● Insights</div>
+                ${data.feedback.map(f => `<div class="hint">${f}</div>`).join('')}
+            `;
+
+        } catch (e) {
+            dash.innerHTML = '<p style="color:red; text-align:center;">Error: Is the server running?</p>';
         }
-    </script>
+    }
+</script>
 </body>
 </html>
