@@ -69,18 +69,42 @@ app.post('/upload', upload.single('resume'), async (req, res) => {
             
             if (text.length < 600) feedback.push('📏 Content: Resume is a bit thin. Expand on your role responsibilities.');
 
-            // 4. SMART SCORING
-            // We weigh found skills and "Recruiter Traits" together
-            let baseScore = (foundSkills.length / 15) * 100; // Aiming for 15 key skills for a perfect score
-            if (hasMetrics) baseScore += 10; // Bonus for impact
-            if (hasProjects) baseScore += 10; // Bonus for projects
+           
+           // 4. SMART SCORING (Dynamic Recruiter Logic)
+            let finalScore = 0;
+            const text = (data.text || "").toLowerCase(); // Ensure text is defined
 
-            const finalScore = Math.min(Math.round(baseScore), 98); // Cap at 98% for realism
+            // Check for JD-specific matching first
+            if (jdText && jdText.length > 20) {
+                // High-IQ Logic: Calculate word-for-word intersection
+                const jdWords = jdText.toLowerCase().split(/\W+/).filter(w => w.length > 4);
+                const uniqueJdWords = [...new Set(jdWords)];
+                const matches = uniqueJdWords.filter(word => text.includes(word));
+                
+                // Base match on the percentage of JD words found in Resume
+                let matchPercentage = (matches.length / uniqueJdWords.length) * 100;
+                
+                // Add Recruiter Heuristic Bonuses
+                if (hasMetrics) matchPercentage += 10; 
+                if (hasProjects) matchPercentage += 10;
+
+                finalScore = Math.round(matchPercentage);
+            } else {
+                // Fallback Logic: Score based on the global Skill Bank
+                let skillScore = (foundSkills.length / 12) * 100; // Aiming for 12 skills
+                if (hasMetrics) skillScore += 5;
+                if (hasProjects) skillScore += 5;
+                
+                finalScore = Math.round(skillScore);
+            }
+
+            // Cap at 98% (Recruiters know 100% is impossible in reality!)
+            finalScore = Math.max(0, Math.min(finalScore, 98));
 
             // Send Result
             res.json({ 
                 score: finalScore, 
-                found: [...new Set(foundSkills)], // Unique skills only
+                skills: [...new Set(foundSkills)], // Using 'skills' to match your HTML
                 feedback: feedback.length > 0 ? feedback : ["✨ ATS Analysis: Your resume follows professional standards!"]
             });
 
